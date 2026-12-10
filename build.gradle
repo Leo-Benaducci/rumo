@@ -1,0 +1,68 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+    alias(libs.plugins.spotless)
+}
+
+group = 'br.com.lbenaducci'
+version = '0.0.1'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(libs.versions.java.get())
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+spotless {
+    java {
+        googleJavaFormat(libs.versions.google.java.formater.get())
+    }
+}
+
+dependencies {
+    testImplementation libs.archunit
+    testImplementation platform(libs.junit.bom)
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    executionData.setFrom(layout.buildDirectory.file('jacoco/test.exec'))
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn tasks.named('test')
+    executionData.setFrom(layout.buildDirectory.file('jacoco/test.exec'))
+    violationRules {
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
+    dependsOn tasks.named('jacocoTestReport')
+}
