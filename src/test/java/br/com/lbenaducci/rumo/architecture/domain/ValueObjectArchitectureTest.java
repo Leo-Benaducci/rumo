@@ -1,0 +1,105 @@
+package br.com.lbenaducci.rumo.architecture.domain;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaField;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.List;
+
+@AnalyzeClasses(
+    packages = "br.com.lbenaducci.rumo",
+    importOptions = ImportOption.DoNotIncludeTests.class)
+class ValueObjectArchitectureTest {
+  private static final String VO_PACKAGE = "..domain.models.valueobjects..";
+  private static final String ATTRIBUTE_NAME = "value";
+
+  @ArchTest
+  static final ArchRule VALUE_OBJECTS_HAS_SINGLE_VALUE =
+      classes()
+          .that()
+          .resideInAPackage(VO_PACKAGE)
+          .and()
+          .areNotInterfaces()
+          .should(haveASingleAttribute());
+
+  @ArchTest
+  static final ArchRule VALUE_OBJECTS_SHOULD_IMPLEMENT_EQUALS_AND_HASHCODE =
+      classes()
+          .that()
+          .resideInAPackage(VO_PACKAGE)
+          .and()
+          .areNotInterfaces()
+          .should(implementEqualsAndHashcode());
+
+  @ArchTest
+  static final ArchRule VALUE_OBJECTS_SHOULD_NOT_BE_ENUMS =
+      noClasses().that().resideInAPackage(VO_PACKAGE).should().beEnums();
+
+  private static ArchCondition<JavaClass> haveASingleAttribute() {
+    return new ArchCondition<>("have a single attribute") {
+      @Override
+      public void check(JavaClass item, ConditionEvents events) {
+        List<String> fields =
+            item.getFields().stream()
+                .filter(f -> !f.getModifiers().contains(JavaModifier.STATIC))
+                .filter(f -> !f.getModifiers().contains(JavaModifier.SYNTHETIC))
+                .filter(f -> f.getModifiers().contains(JavaModifier.FINAL))
+                .map(JavaField::getName)
+                .toList();
+        final boolean ok = fields.equals(List.of(ATTRIBUTE_NAME));
+        final String errorMessage =
+            "%s should have a single final attribute '%s', but has %s"
+                .formatted(item.getName(), ATTRIBUTE_NAME, fields);
+        events.add(new SimpleConditionEvent(item, ok, errorMessage));
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> implementEqualsAndHashcode() {
+    return new ArchCondition<>("implement equals and hashcode") {
+      @Override
+      public void check(JavaClass item, ConditionEvents events) {
+        if (item.isAssignableTo(Record.class)) {
+          return;
+        }
+        final boolean hasValidEquals =
+            item.tryGetMethod("equals", Object.class)
+                .map(m -> usesAttribute(item, m))
+                .orElse(false);
+        final boolean hasValidHashCode =
+            item.tryGetMethod("hashCode").map(m -> usesAttribute(item, m)).orElse(false);
+        if (hasValidEquals && hasValidHashCode) {
+          return;
+        }
+        final String invalidMethods;
+        if (hasValidHashCode) {
+          invalidMethods = "equals";
+        } else if (hasValidEquals) {
+          invalidMethods = "hashCode";
+        } else {
+          invalidMethods = "equals and hashCode";
+        }
+        final String errorMessage =
+            "%s should implement %s using '%s' attribute"
+                .formatted(item.getName(), invalidMethods, ATTRIBUTE_NAME);
+        events.add(new SimpleConditionEvent(item, false, errorMessage));
+      }
+    };
+  }
+
+  private static boolean usesAttribute(final JavaClass item, final JavaMethod method) {
+    return method.getFieldAccesses().stream()
+        .anyMatch(
+            f -> f.getTarget().getName().equals(ATTRIBUTE_NAME) && f.getTargetOwner().equals(item));
+  }
+}

@@ -28,6 +28,10 @@ spotless {
 }
 
 dependencies {
+    implementation libs.slf4j.api
+    implementation libs.uuid.creator
+    runtimeOnly libs.logback.classic
+
     testImplementation libs.archunit
     testImplementation platform(libs.junit.bom)
     testImplementation libs.junit.jupiter
