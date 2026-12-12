@@ -1,3 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
+    <!-- Content normaliza para NFC antes de validar; o risco apontado é validar e só depois normalizar -->
+    <Match>
+        <Class name="br.com.lbenaducci.rumo.features.entry.domain.models.valueobjects.Content"/>
+        <Method name="with"/>
+        <Bug pattern="IMPROPER_UNICODE"/>
+    </Match>
 </FindBugsFilter>
