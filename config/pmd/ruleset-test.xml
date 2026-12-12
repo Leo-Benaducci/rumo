@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="rumo-test"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Herda as regras de produção, relaxando o que é intencional em teste</description>
+
+    <rule ref="config/pmd/ruleset.xml">
+        <exclude name="EqualsNull"/>
+        <exclude name="SimplifiableTestAssertion"/>
+        <exclude name="TestClassWithoutTestCases"/>
+        <exclude name="InstantiableUtilityClass"/>
+        <exclude name="LiteralsFirstInComparisons"/>
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+    </rule>
+</ruleset>

@@ -4,24 +4,27 @@ import com.github.f4b6a3.uuid.UuidCreator;
 import java.util.Objects;
 import java.util.UUID;
 
-public class EntryId {
+public final class EntryId {
+  private static final int UUID_VERSION = 7;
+  private static final int UUID_VARIANT = 2;
   private final UUID value;
 
   private EntryId(UUID value) {
-    this.value = Objects.requireNonNull(value, "UUID must not be null");
-    if (value.version() != 7) {
-      throw new IllegalArgumentException("UUID must be version 7");
-    }
-    if (value.variant() != 2) {
-      throw new IllegalArgumentException("UUID must be variant 2");
-    }
+    this.value = value;
   }
 
   public static EntryId generate() {
-    return new EntryId(UuidCreator.getTimeOrderedEpoch());
+    return with(UuidCreator.getTimeOrderedEpoch());
   }
 
-  public static EntryId with(UUID value) {
+  public static EntryId with(final UUID value) {
+    Objects.requireNonNull(value, "UUID must not be null");
+    if (value.version() != UUID_VERSION) {
+      throw new IllegalArgumentException("UUID must be version " + UUID_VERSION);
+    }
+    if (value.variant() != UUID_VARIANT) {
+      throw new IllegalArgumentException("UUID must be variant " + UUID_VARIANT);
+    }
     return new EntryId(value);
   }
 
@@ -30,10 +33,8 @@ public class EntryId {
   }
 
   @Override
-  public final boolean equals(Object o) {
-    if (!(o instanceof EntryId entryId)) return false;
-
-    return value.equals(entryId.value);
+  public boolean equals(final Object obj) {
+    return obj instanceof EntryId entryId && value.equals(entryId.value);
   }
 
   @Override

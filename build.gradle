@@ -1,6 +1,14 @@
+import com.github.spotbugs.snom.Confidence
+import com.github.spotbugs.snom.Effort
+import com.github.spotbugs.snom.SpotBugsTask
+
 plugins {
     id 'java'
     id 'jacoco'
+    id 'pmd'
+    alias(libs.plugins.dependency.check)
+    alias(libs.plugins.errorprone)
+    alias(libs.plugins.spotbugs)
     alias(libs.plugins.spotless)
 }
 
@@ -17,8 +25,29 @@ repositories {
     mavenCentral()
 }
 
+
+dependencyCheck {
+    failBuildOnCVSS = 7.0f
+    formats = ['HTML', 'SARIF']
+    nvd.apiKey = System.getenv('NVD_API_KEY')
+}
+
 jacoco {
     toolVersion = libs.versions.jacoco.get()
+}
+
+pmd {
+    toolVersion = libs.versions.pmd.get()
+    consoleOutput = true
+    ruleSets = []
+    ruleSetFiles = files('config/pmd/ruleset.xml')
+}
+
+spotbugs {
+    toolVersion = libs.versions.spotbugs.get()
+    effort = Effort.valueOf('MAX')
+    reportLevel = Confidence.valueOf('LOW')
+    excludeFilter = file('config/spotbugs/exclude.xml')
 }
 
 spotless {
@@ -28,6 +57,7 @@ spotless {
 }
 
 dependencies {
+    implementation libs.jspecify
     implementation libs.slf4j.api
     implementation libs.uuid.creator
     runtimeOnly libs.logback.classic
@@ -36,18 +66,41 @@ dependencies {
     testImplementation platform(libs.junit.bom)
     testImplementation libs.junit.jupiter
     testRuntimeOnly libs.junit.platform
+
+    errorprone libs.errorprone.core
+    errorprone libs.nullaway
+    spotbugsPlugins libs.findsecbugs
 }
 
 test {
     useJUnitPlatform()
 }
 
-tasks.named('jacocoTestReport') {
-    dependsOn tasks.named('test')
-    executionData.setFrom(layout.buildDirectory.file('jacoco/test.exec'))
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Werror']
+    options.errorprone {
+        disableWarningsInGeneratedCode = true
+        error('NullAway')
+        option('NullAway:OnlyNullMarked', 'true')
+        option('NullAway:JSpecifyMode', 'true')
+    }
+}
+
+tasks.withType(SpotBugsTask).configureEach {
     reports {
         html.required = true
-        xml.required = true
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
+    dependsOn tasks.named('jacocoTestReport')
+}
+
+tasks.named('compileTestJava') {
+    options.errorprone {
+        disable('NullAway')
     }
 }
 
@@ -66,7 +119,15 @@ tasks.named('jacocoTestCoverageVerification') {
     }
 }
 
-tasks.named('check') {
-    dependsOn tasks.named('jacocoTestCoverageVerification')
-    dependsOn tasks.named('jacocoTestReport')
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    executionData.setFrom(layout.buildDirectory.file('jacoco/test.exec'))
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
+
+tasks.named('pmdTest') {
+    ruleSetFiles = files('config/pmd/ruleset-test.xml')
 }

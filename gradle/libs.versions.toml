@@ -1,9 +1,6 @@
 [versions]
 # Build
-google-java-formater = '2.0.0'
-jacoco = '0.8.16'
 java = '25'
-spotless = '8.12.0'
 
 # Implementation
 logback = '1.6.8'
@@ -13,6 +10,20 @@ uuid-creator = '6.1.1'
 # Test
 archunit = '1.5.1'
 junit = '6.1.3'
+
+# Quality
+dependency-check = '13.0.0'
+errorprone = '2.53.0'
+findsecbugs = '1.14.0'
+google-java-formater = '2.0.0'
+jacoco = '0.8.16'
+jspecify = '1.0.1'
+nullaway = '0.14.4'
+plugin-errorprone = '5.2.0'
+plugin-spotbugs = '6.5.15'
+pmd = '7.30.0'
+spotbugs = '4.10.5'
+spotless = '8.12.0'
 
 [libraries]
 # Implementation
@@ -26,6 +37,15 @@ junit-bom = { group = 'org.junit', name = 'junit-bom', version.ref = 'junit' }
 junit-jupiter = { group = 'org.junit.jupiter', name = 'junit-jupiter' }
 junit-platform = { group = 'org.junit.platform', name = 'junit-platform-launcher' }
 
+# Quality
+errorprone-core = { group = 'com.google.errorprone', name = 'error_prone_core', version.ref = 'errorprone' }
+findsecbugs = { group = 'com.h3xstream.findsecbugs', name = 'findsecbugs-plugin', version.ref = 'findsecbugs' }
+jspecify = { group = 'org.jspecify', name = 'jspecify', version.ref = 'jspecify' }
+nullaway = { group = 'com.uber.nullaway', name = 'nullaway', version.ref = 'nullaway' }
+
 [plugins]
-# Build
+# Quality
+dependency-check = { id = 'org.owasp.dependencycheck', version.ref = 'dependency-check' }
+errorprone = { id = 'net.ltgt.errorprone', version.ref = 'plugin-errorprone' }
+spotbugs = { id = 'com.github.spotbugs', version.ref = 'plugin-spotbugs' }
 spotless = { id = 'com.diffplug.spotless', version.ref = 'spotless' }
