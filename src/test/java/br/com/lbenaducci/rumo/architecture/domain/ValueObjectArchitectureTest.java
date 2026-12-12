@@ -118,7 +118,6 @@ class ValueObjectArchitectureTest {
     };
   }
 
-  /** The implementation that applies to the class: its own, or the closest inherited one. */
   private static Optional<JavaMethod> findInHierarchy(
       final JavaClass item, final String name, final Class<?>... parameterTypes) {
     return item.getClassHierarchy().stream()

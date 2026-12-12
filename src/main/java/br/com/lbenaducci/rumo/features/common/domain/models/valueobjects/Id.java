@@ -4,13 +4,6 @@ import com.github.f4b6a3.uuid.UuidCreator;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Identity of an entity: a UUID v7 with the RFC variant. Each entity has its own subclass, so ids
- * of different entities are never equal, even with the same UUID.
- *
- * <p>Abstract without abstract methods on purpose: it only exists to be extended, never to be
- * instantiated directly.
- */
 @SuppressWarnings("PMD.AbstractClassWithoutAbstractMethod")
 public abstract class Id {
   private static final int UUID_VERSION = 7;
@@ -41,10 +34,6 @@ public abstract class Id {
     return value;
   }
 
-  /**
-   * Compares the concrete class on purpose: with {@code instanceof Id}, an EntryId and an
-   * EntryBatchId holding the same UUID would be equal.
-   */
   @Override
   @SuppressWarnings("EqualsGetClass")
   public final boolean equals(final Object obj) {

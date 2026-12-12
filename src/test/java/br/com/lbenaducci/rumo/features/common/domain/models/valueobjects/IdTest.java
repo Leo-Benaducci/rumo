@@ -6,10 +6,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Contract every {@link Id} must fulfill. Each concrete id has a test class that extends this one
- * and tells how to build it.
- */
 public abstract class IdTest<T extends Id> {
   static final UUID UUID_V7_ALTERNATIVE = UUID.fromString("01a26532-e643-77fc-bcb2-b038c7804e68");
   static final UUID UUID_V7 = UUID.fromString("01a26526-9796-71a0-ad4b-b87a2bb13f12");
