@@ -15,6 +15,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.List;
+import java.util.Optional;
 
 @AnalyzeClasses(
     packages = "br.com.lbenaducci.rumo",
@@ -52,6 +53,8 @@ class ValueObjectArchitectureTest {
           .resideInAPackage(VO_PACKAGE)
           .and()
           .areNotInterfaces()
+          .and()
+          .doNotHaveModifier(JavaModifier.ABSTRACT)
           .should()
           .haveModifier(JavaModifier.FINAL);
 
@@ -60,7 +63,7 @@ class ValueObjectArchitectureTest {
       @Override
       public void check(JavaClass item, ConditionEvents events) {
         final List<JavaField> fields =
-            item.getFields().stream()
+            item.getAllFields().stream()
                 .filter(f -> !f.getModifiers().contains(JavaModifier.STATIC))
                 .filter(f -> !f.getModifiers().contains(JavaModifier.SYNTHETIC))
                 .toList();
@@ -91,11 +94,11 @@ class ValueObjectArchitectureTest {
           return;
         }
         final boolean hasValidEquals =
-            item.tryGetMethod("equals", Object.class)
+            findInHierarchy(item, "equals", Object.class)
                 .map(m -> usesAttribute(item, m))
                 .orElse(false);
         final boolean hasValidHashCode =
-            item.tryGetMethod("hashCode").map(m -> usesAttribute(item, m)).orElse(false);
+            findInHierarchy(item, "hashCode").map(m -> usesAttribute(item, m)).orElse(false);
         if (hasValidEquals && hasValidHashCode) {
           return;
         }
@@ -115,9 +118,19 @@ class ValueObjectArchitectureTest {
     };
   }
 
+  /** The implementation that applies to the class: its own, or the closest inherited one. */
+  private static Optional<JavaMethod> findInHierarchy(
+      final JavaClass item, final String name, final Class<?>... parameterTypes) {
+    return item.getClassHierarchy().stream()
+        .map(c -> c.tryGetMethod(name, parameterTypes))
+        .flatMap(Optional::stream)
+        .findFirst();
+  }
+
   private static boolean usesAttribute(final JavaClass item, final JavaMethod method) {
     return method.getFieldAccesses().stream()
-        .anyMatch(
-            f -> f.getTarget().getName().equals(ATTRIBUTE_NAME) && f.getTargetOwner().equals(item));
+        .anyMatch(f ->
+            f.getTarget().getName().equals(ATTRIBUTE_NAME)
+                && item.getClassHierarchy().contains(f.getTargetOwner()));
   }
 }
