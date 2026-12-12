@@ -82,7 +82,7 @@ tasks.withType(JavaCompile).configureEach {
     options.errorprone {
         disableWarningsInGeneratedCode = true
         error('NullAway')
-        option('NullAway:OnlyNullMarked', 'true')
+        option('NullAway:AnnotatedPackages', 'br.com.lbenaducci.rumo')
         option('NullAway:JSpecifyMode', 'true')
     }
 }

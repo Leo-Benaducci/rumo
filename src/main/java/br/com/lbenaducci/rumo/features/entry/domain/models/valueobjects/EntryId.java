@@ -41,4 +41,9 @@ public final class EntryId {
   public int hashCode() {
     return value.hashCode();
   }
+
+  @Override
+  public String toString() {
+    return "EntryId{value=" + value + '}';
+  }
 }

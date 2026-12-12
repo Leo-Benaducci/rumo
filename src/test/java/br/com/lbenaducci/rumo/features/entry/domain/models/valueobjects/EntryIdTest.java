@@ -124,4 +124,13 @@ class EntryIdTest {
           id1.hashCode(), id2.hashCode(), "Should return different hash codes for selected UUIDs");
     }
   }
+
+  @Nested
+  class ToString {
+    @Test
+    void shouldReturnProperStringRepresentation() {
+      final EntryId id = EntryId.with(UUID_V7);
+      assertEquals("EntryId{value=" + UUID_V7 + '}', id.toString());
+    }
+  }
 }

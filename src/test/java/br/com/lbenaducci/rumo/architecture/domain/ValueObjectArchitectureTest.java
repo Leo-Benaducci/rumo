@@ -45,21 +45,39 @@ class ValueObjectArchitectureTest {
   static final ArchRule VALUE_OBJECTS_SHOULD_NOT_BE_ENUMS =
       noClasses().that().resideInAPackage(VO_PACKAGE).should().beEnums();
 
+  @ArchTest
+  static final ArchRule VALUE_OBJECTS_SHOULD_BE_FINAL =
+      classes()
+          .that()
+          .resideInAPackage(VO_PACKAGE)
+          .and()
+          .areNotInterfaces()
+          .should()
+          .haveModifier(JavaModifier.FINAL);
+
   private static ArchCondition<JavaClass> haveASingleAttribute() {
-    return new ArchCondition<>("have a single attribute") {
+    return new ArchCondition<>("have a single final attribute named 'value'") {
       @Override
       public void check(JavaClass item, ConditionEvents events) {
-        List<String> fields =
+        final List<JavaField> fields =
             item.getFields().stream()
                 .filter(f -> !f.getModifiers().contains(JavaModifier.STATIC))
                 .filter(f -> !f.getModifiers().contains(JavaModifier.SYNTHETIC))
-                .filter(f -> f.getModifiers().contains(JavaModifier.FINAL))
-                .map(JavaField::getName)
                 .toList();
-        final boolean ok = fields.equals(List.of(ATTRIBUTE_NAME));
+        final boolean ok =
+            fields.size() == 1
+                && fields.getFirst().getName().equals(ATTRIBUTE_NAME)
+                && fields.getFirst().getModifiers().contains(JavaModifier.FINAL);
+        final List<String> description =
+            fields.stream()
+                .map(f ->
+                    f.getModifiers().contains(JavaModifier.FINAL)
+                        ? f.getName()
+                        : f.getName() + " (non-final)")
+                .toList();
         final String errorMessage =
             "%s should have a single final attribute '%s', but has %s"
-                .formatted(item.getName(), ATTRIBUTE_NAME, fields);
+                .formatted(item.getName(), ATTRIBUTE_NAME, description);
         events.add(new SimpleConditionEvent(item, ok, errorMessage));
       }
     };
