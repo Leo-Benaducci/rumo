@@ -39,3 +39,9 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
+tasks.withType(Pmd).configureEach {
+    def jrtFs = javaToolchains.launcherFor(java.toolchain)
+            .map { it.metadata.installationPath.file('lib/jrt-fs.jar') }
+    classpath = classpath + files(jrtFs)
+}
