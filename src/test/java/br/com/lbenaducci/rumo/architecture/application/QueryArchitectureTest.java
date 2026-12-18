@@ -1,0 +1,104 @@
+package br.com.lbenaducci.rumo.architecture.application;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+@AnalyzeClasses(
+    packages = "br.com.lbenaducci.rumo",
+    importOptions = ImportOption.DoNotIncludeTests.class)
+class QueryArchitectureTest {
+  private static final String QUERIES_PACKAGE_PATTERN = "..features.*.application.queries..";
+  private static final String QUERY_SUFFIX = "Query";
+
+  @ArchTest
+  static final ArchRule QUERY_TYPES_MUST_HAVE_VALID_SUFFIX =
+      classes()
+          .that()
+          .resideInAPackage(QUERIES_PACKAGE_PATTERN)
+          .should()
+          .haveSimpleNameEndingWith(QUERY_SUFFIX)
+          .orShould()
+          .haveSimpleNameEndingWith("Criteria")
+          .orShould()
+          .haveSimpleNameEndingWith("Result");
+
+  @ArchTest
+  static final ArchRule QUERY_MUST_HAVE_ONE_PUBLIC_METHOD =
+      classes()
+          .that()
+          .resideInAPackage(QUERIES_PACKAGE_PATTERN)
+          .and()
+          .haveSimpleNameEndingWith(QUERY_SUFFIX)
+          .should(haveOnePublicMethod());
+
+  @ArchTest
+  static final ArchRule CRITERIA_AND_RESULT_FIELDS_MUST_BE_FINAL =
+      classes()
+          .that()
+          .resideInAPackage(QUERIES_PACKAGE_PATTERN)
+          .and()
+          .haveNameMatching(".*(Criteria|Result)")
+          .should(haveFinalInstanceFields());
+
+  @ArchTest
+  static final ArchRule QUERY_MUST_NOT_DEPEND_ON_QUERY_OR_USE_CASE =
+      noClasses()
+          .that()
+          .resideInAPackage(QUERIES_PACKAGE_PATTERN)
+          .should()
+          .dependOnClassesThat()
+          .haveNameMatching("br\\.com\\.lbenaducci\\.rumo\\..*(Query|UseCase)");
+
+  private static ArchCondition<JavaClass> haveOnePublicMethod() {
+    return new ArchCondition<>("have one public instance method and no static methods") {
+      @Override
+      public void check(JavaClass item, ConditionEvents events) {
+        final long publicInstanceMethods =
+            item.getMethods().stream()
+                .filter(method -> method.getModifiers().contains(JavaModifier.PUBLIC))
+                .filter(method -> !method.getModifiers().contains(JavaModifier.STATIC))
+                .count();
+
+        final long staticMethods =
+            item.getMethods().stream()
+                .filter(method -> method.getModifiers().contains(JavaModifier.STATIC))
+                .count();
+
+        events.add(
+            new SimpleConditionEvent(
+                item,
+                publicInstanceMethods == 1,
+                item.getName() + " has " + publicInstanceMethods + " public instance methods"));
+        events.add(
+            new SimpleConditionEvent(
+                item,
+                staticMethods == 0,
+                item.getName() + " has " + staticMethods + " static methods"));
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> haveFinalInstanceFields() {
+    return new ArchCondition<>("have final instance fields") {
+      @Override
+      public void check(JavaClass item, ConditionEvents events) {
+        item.getFields().stream()
+            .filter(field -> !field.getModifiers().contains(JavaModifier.STATIC))
+            .filter(field -> !field.getModifiers().contains(JavaModifier.FINAL))
+            .forEach(field ->
+                events.add(
+                    SimpleConditionEvent.violated(field, field.getFullName() + " is not final")));
+      }
+    };
+  }
+}

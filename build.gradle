@@ -30,6 +30,7 @@ spotless {
 }
 
 dependencies {
+    testImplementation libs.archunit
     testImplementation libs.assertj
     testImplementation platform(libs.junit.bom)
     testImplementation libs.junit.jupiter
@@ -44,4 +45,8 @@ tasks.withType(Pmd).configureEach {
     def jrtFs = javaToolchains.launcherFor(java.toolchain)
             .map { it.metadata.installationPath.file('lib/jrt-fs.jar') }
     classpath = classpath + files(jrtFs)
+}
+
+tasks.named('pmdTest') {
+    ruleSetFiles = files('config/pmd/ruleset-test.xml')
 }
