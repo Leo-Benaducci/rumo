@@ -30,6 +30,9 @@ spotless {
 }
 
 dependencies {
+    implementation libs.slf4j.api
+    runtimeOnly libs.logback.classic
+
     testImplementation libs.archunit
     testImplementation libs.assertj
     testImplementation platform(libs.junit.bom)
