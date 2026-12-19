@@ -10,4 +10,11 @@ public record AppearanceOptionsResult(
     List<Icon> icons,
     List<Color> colors,
     List<Saturation> saturationLevels,
-    List<Brightness> brightnessLevels) {}
+    List<Brightness> brightnessLevels) {
+  public AppearanceOptionsResult {
+    icons = List.copyOf(icons);
+    colors = List.copyOf(colors);
+    saturationLevels = List.copyOf(saturationLevels);
+    brightnessLevels = List.copyOf(brightnessLevels);
+  }
+}
