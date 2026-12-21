@@ -9,11 +9,11 @@ import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Saturati
 import org.junit.jupiter.api.Test;
 
 class AppearanceOptionsQueryTest {
-  private final AppearanceOptionsQuery useCase = new AppearanceOptionsQuery();
+  private final AppearanceOptionsQuery query = new AppearanceOptionsQuery();
 
   @Test
   void shouldListAllAppearanceOptions() {
-    final AppearanceOptionsResult options = useCase.execute();
+    final AppearanceOptionsResult options = query.execute();
     assertThat(options.icons()).containsExactly(Icon.values());
     assertThat(options.colors()).containsExactly(Color.values());
     assertThat(options.saturationLevels())
