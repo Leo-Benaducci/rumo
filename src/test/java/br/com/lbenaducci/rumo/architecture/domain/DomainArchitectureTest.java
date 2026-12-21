@@ -1,5 +1,7 @@
 package br.com.lbenaducci.rumo.architecture.domain;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
@@ -37,6 +39,7 @@ class DomainArchitectureTest {
           .that()
           .resideInAPackage("..features..domain..")
           .should()
-          .onlyDependOnClassesThat()
-          .resideInAnyPackage("java..", "br.com.lbenaducci.rumo..");
+          .onlyDependOnClassesThat(
+              resideInAnyPackage("java..", "br.com.lbenaducci.rumo..")
+                  .or(name("com.github.f4b6a3.uuid.UuidCreator")));
 }

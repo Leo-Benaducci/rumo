@@ -49,6 +49,7 @@ spotless {
 dependencies {
     implementation libs.jspecify
     implementation libs.slf4j.api
+    implementation libs.uuid.creator
     runtimeOnly libs.logback.classic
 
     testImplementation libs.archunit
