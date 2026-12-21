@@ -1,3 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
+    <!-- REDOS: falso positivo. Cada repetição começa com literal (- ou espaço), sem
+     ambiguidade, e o tamanho (máx. 30) é validado antes da regex. -->
+    <Match>
+        <Class name="br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryName"/>
+        <Bug pattern="REDOS"/>
+    </Match>
+    <!-- IMPROPER_UNICODE: a normalização (NFC) acontece antes de todas as validações. -->
+    <Match>
+        <Class name="br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryName"/>
+        <Bug pattern="IMPROPER_UNICODE"/>
+    </Match>
 </FindBugsFilter>
