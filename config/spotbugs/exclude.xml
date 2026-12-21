@@ -11,4 +11,9 @@
         <Class name="br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryName"/>
         <Bug pattern="IMPROPER_UNICODE"/>
     </Match>
+    <!-- IMPROPER_UNICODE: a normalização (NFC) acontece antes de todas as validações. -->
+    <Match>
+        <Class name="br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryDescription"/>
+        <Bug pattern="IMPROPER_UNICODE"/>
+    </Match>
 </FindBugsFilter>
