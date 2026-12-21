@@ -3,6 +3,7 @@ import com.github.spotbugs.snom.Effort
 
 plugins {
     id 'java'
+    id 'jacoco'
     id 'pmd'
     alias(libs.plugins.errorprone)
     alias(libs.plugins.spotbugs)
@@ -20,6 +21,10 @@ java {
 
 repositories {
     mavenCentral()
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
 }
 
 pmd {
@@ -78,10 +83,9 @@ tasks.withType(Pmd).configureEach {
     classpath = classpath + files(jrtFs)
 }
 
-tasks.named('spotbugsMain') {
-    reports.create("html") {
-        required = true
-    }
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
+    dependsOn tasks.named('jacocoTestReport')
 }
 
 tasks.named('compileTestJava') {
@@ -90,6 +94,30 @@ tasks.named('compileTestJava') {
     }
 }
 
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn tasks.named('test')
+    violationRules {
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+}
+
 tasks.named('pmdTest') {
     ruleSetFiles = files('config/pmd/ruleset-test.xml')
+}
+
+tasks.named('spotbugsMain') {
+    reports.create("html") {
+        required = true
+    }
 }

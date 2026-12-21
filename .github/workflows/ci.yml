@@ -24,7 +24,7 @@ jobs:
           distribution: corretto
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
-      - name: Check (format, PMD, tests)
+      - name: Check
         run: ./gradlew check
       - name: Publish reports
         if: failure()
