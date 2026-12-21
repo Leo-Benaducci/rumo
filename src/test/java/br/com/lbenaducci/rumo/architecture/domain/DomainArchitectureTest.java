@@ -18,7 +18,9 @@ class DomainArchitectureTest {
           .that()
           .resideInAPackage("br.com.lbenaducci.rumo.features.*.domain..")
           .should()
-          .resideInAnyPackage("br.com.lbenaducci.rumo.features.*.domain.models.datatypes..");
+          .resideInAnyPackage(
+              "br.com.lbenaducci.rumo.features.*.domain.models.datatypes..",
+              "br.com.lbenaducci.rumo.features.*.domain.models.valueobjects..");
 
   @ArchTest
   static final ArchRule DOMAIN_IMPORTS_DENYLIST =
