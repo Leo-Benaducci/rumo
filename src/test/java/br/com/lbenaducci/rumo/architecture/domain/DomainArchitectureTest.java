@@ -23,7 +23,8 @@ class DomainArchitectureTest {
           .resideInAnyPackage(
               "br.com.lbenaducci.rumo.features.*.domain.models.datatypes..",
               "br.com.lbenaducci.rumo.features.*.domain.models.entities..",
-              "br.com.lbenaducci.rumo.features.*.domain.models.valueobjects..");
+              "br.com.lbenaducci.rumo.features.*.domain.models.valueobjects..",
+              "br.com.lbenaducci.rumo.features.*.domain.repositories..");
 
   @ArchTest
   static final ArchRule DOMAIN_IMPORTS_DENYLIST =
