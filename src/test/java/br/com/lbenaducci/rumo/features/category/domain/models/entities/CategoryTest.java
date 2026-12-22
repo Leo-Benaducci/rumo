@@ -1,14 +1,26 @@
 package br.com.lbenaducci.rumo.features.category.domain.models.entities;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Appearance;
+import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Brightness;
+import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Color;
+import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Icon;
+import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Saturation;
+import br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryDescription;
 import br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryId;
 import br.com.lbenaducci.rumo.features.category.domain.models.valueobjects.CategoryName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class CategoryTest {
+  private static final CategoryId ID = CategoryId.generate();
+  private static final CategoryName NAME = new CategoryName("Casa");
+  private static final CategoryDescription DESCRIPTION = new CategoryDescription("Contas da casa");
+  private static final Appearance APPEARANCE =
+      new Appearance(Icon.ELLIPSIS, Color.GRAY, Saturation.VIVID, Brightness.DARK);
+
   @Nested
   class CreateDefault {
     @Test
@@ -27,12 +39,60 @@ class CategoryTest {
   }
 
   @Nested
+  class Restore {
+    @Test
+    void givenValidFieldsShouldKeepValues() {
+      final Category result = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      assertThat(result.id()).isEqualTo(ID);
+      assertThat(result.name()).isEqualTo(NAME);
+      assertThat(result.description()).isEqualTo(DESCRIPTION);
+      assertThat(result.appearance()).isEqualTo(APPEARANCE);
+    }
+
+    @Test
+    void givenNullDescriptionShouldRestoreWithoutDescription() {
+      final Category result = Category.restore(ID, NAME, null, APPEARANCE);
+      assertThat(result.description()).isNull();
+    }
+
+    @Test
+    void givenNullIdShouldThrowException() {
+      assertThatNullPointerException()
+          .isThrownBy(() -> Category.restore(null, NAME, DESCRIPTION, APPEARANCE))
+          .withMessage("Category id cannot be null");
+    }
+
+    @Test
+    void givenNullNameShouldThrowException() {
+      assertThatNullPointerException()
+          .isThrownBy(() -> Category.restore(ID, null, DESCRIPTION, APPEARANCE))
+          .withMessage("Category name cannot be null");
+    }
+
+    @Test
+    void givenNullAppearanceShouldThrowException() {
+      assertThatNullPointerException()
+          .isThrownBy(() -> Category.restore(ID, NAME, DESCRIPTION, null))
+          .withMessage("Category appearance cannot be null");
+    }
+  }
+
+  @Nested
   class Equals {
     @Test
-    void givenSameIdShouldBeEqual() {
-      final Category first = Category.createDefault();
-      final Category second = Category.createDefault();
-      assertThat(first).isNotSameAs(second).isEqualTo(second).hasSameHashCodeAs(second);
+    void givenSameIdWithDifferentDataShouldBeEqual() {
+      final Category first = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      final Category second =
+          Category.restore(ID, new CategoryName("Mercado"), null, Appearance.DEFAULT);
+      assertThat(first).isEqualTo(second).hasSameHashCodeAs(second);
+    }
+
+    @Test
+    void givenDifferentIdWithSameDataShouldNotBeEqual() {
+      final Category first = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      final Category second =
+          Category.restore(CategoryId.generate(), NAME, DESCRIPTION, APPEARANCE);
+      assertThat(first).isNotEqualTo(second);
     }
   }
 }

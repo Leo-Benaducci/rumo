@@ -18,10 +18,18 @@ public final class Category {
       final CategoryName name,
       @Nullable final CategoryDescription description,
       final Appearance appearance) {
-    this.id = id;
-    this.name = name;
+    this.id = Objects.requireNonNull(id, "Category id cannot be null");
+    this.name = Objects.requireNonNull(name, "Category name cannot be null");
     this.description = description;
-    this.appearance = appearance;
+    this.appearance = Objects.requireNonNull(appearance, "Category appearance cannot be null");
+  }
+
+  public static Category restore(
+      final CategoryId id,
+      final CategoryName name,
+      @Nullable final CategoryDescription description,
+      final Appearance appearance) {
+    return new Category(id, name, description, appearance);
   }
 
   public static Category createDefault() {
