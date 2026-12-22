@@ -1,9 +1,11 @@
 package br.com.lbenaducci.rumo.architecture.application;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -59,6 +61,16 @@ class QueryArchitectureTest {
           .dependOnClassesThat()
           .haveNameMatching("br\\.com\\.lbenaducci\\.rumo\\..*(Query|UseCase)");
 
+  @ArchTest
+  static final ArchRule QUERY_TYPES_MUST_NOT_RETURN_ENTITY =
+      methods()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAPackage(QUERIES_PACKAGE_PATTERN)
+          .and()
+          .arePublic()
+          .should(notReturnEntity());
+
   private static ArchCondition<JavaClass> haveOnePublicMethod() {
     return new ArchCondition<>("have one public instance method and no static methods") {
       @Override
@@ -100,5 +112,23 @@ class QueryArchitectureTest {
                     SimpleConditionEvent.violated(field, field.getFullName() + " is not final")));
       }
     };
+  }
+
+  private static ArchCondition<JavaMethod> notReturnEntity() {
+    return new ArchCondition<>("not return an entity") {
+      @Override
+      public void check(JavaMethod item, ConditionEvents events) {
+        final boolean isAllowed =
+            item.getReturnType().getAllInvolvedRawTypes().stream()
+                .noneMatch(QueryArchitectureTest::isEntity);
+        events.add(
+            new SimpleConditionEvent(item, isAllowed, item.getFullName() + " returns an entity"));
+      }
+    };
+  }
+
+  private static boolean isEntity(JavaClass type) {
+    return JavaClass.Predicates.resideInAPackage("..features.*.domain.models.entities..")
+        .test(type);
   }
 }
