@@ -17,7 +17,9 @@ class ApplicationArchitectureTest {
           .that()
           .resideInAPackage("br.com.lbenaducci.rumo.features.*.application..")
           .should()
-          .resideInAnyPackage("br.com.lbenaducci.rumo.features.*.application.queries.*..");
+          .resideInAnyPackage(
+              "br.com.lbenaducci.rumo.features.*.application.queries.*..",
+              "br.com.lbenaducci.rumo.features.*.application.usecases.*..");
 
   @ArchTest
   static final ArchRule APPLICATION_IMPORTS_ALLOWLIST =
