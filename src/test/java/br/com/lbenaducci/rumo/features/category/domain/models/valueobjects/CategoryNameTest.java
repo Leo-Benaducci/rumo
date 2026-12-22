@@ -101,6 +101,15 @@ class CategoryNameTest {
   }
 
   @Nested
+  class Default {
+    @Test
+    void shouldKeepFixedValue() {
+      final String expected = "Others";
+      assertThat(CategoryName.DEFAULT.value()).isEqualTo(expected);
+    }
+  }
+
+  @Nested
   class Equals {
     @Test
     void givenSameValueShouldBeEqual() {

@@ -22,6 +22,7 @@ class DomainArchitectureTest {
           .should()
           .resideInAnyPackage(
               "br.com.lbenaducci.rumo.features.*.domain.models.datatypes..",
+              "br.com.lbenaducci.rumo.features.*.domain.models.entities..",
               "br.com.lbenaducci.rumo.features.*.domain.models.valueobjects..");
 
   @ArchTest

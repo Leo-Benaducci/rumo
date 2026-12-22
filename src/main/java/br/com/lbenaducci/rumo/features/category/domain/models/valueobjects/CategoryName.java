@@ -9,6 +9,7 @@ public record CategoryName(String value) {
   private static final int MAX_LENGTH = 30;
   private static final Pattern PATTERN =
       Pattern.compile("^[\\p{L}0-9]+(?:-[\\p{L}0-9]+)*(?: [\\p{L}0-9]+(?:-[\\p{L}0-9]+)*)*$");
+  public static final CategoryName DEFAULT = new CategoryName("Others");
 
   public CategoryName {
     Objects.requireNonNull(value, "CategoryName cannot be null");

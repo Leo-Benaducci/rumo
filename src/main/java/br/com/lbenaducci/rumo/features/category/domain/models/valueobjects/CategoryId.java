@@ -7,6 +7,8 @@ import java.util.UUID;
 public record CategoryId(UUID value) {
   private static final int UUID_VERSION = 7;
   private static final int UUID_VARIANT = 2;
+  public static final CategoryId DEFAULT =
+      new CategoryId(UUID.fromString("01a29dce-8d66-745a-b016-c5f107182d18"));
 
   public CategoryId {
     Objects.requireNonNull(value, "CategoryId cannot be null");

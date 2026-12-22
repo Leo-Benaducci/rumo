@@ -55,6 +55,15 @@ class CategoryIdTest {
   }
 
   @Nested
+  class Default {
+    @Test
+    void shouldKeepFixedValue() {
+      final UUID expected = UUID.fromString("01a29dce-8d66-745a-b016-c5f107182d18");
+      assertThat(CategoryId.DEFAULT.value()).isEqualTo(expected);
+    }
+  }
+
+  @Nested
   class Equals {
     @Test
     void givenSameValueShouldBeEqual() {

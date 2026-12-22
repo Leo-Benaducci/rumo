@@ -50,6 +50,22 @@ class AppearanceTest {
   }
 
   @Nested
+  class Default {
+    @Test
+    void shouldKeepFixedValue() {
+      final Icon expectedIcon = Icon.ELLIPSIS;
+      final Color expectedColor = Color.GRAY;
+      final Saturation expectedSaturation = Saturation.REGULAR;
+      final Brightness expectedBrightness = Brightness.NORMAL;
+      final Appearance result = Appearance.DEFAULT;
+      assertThat(result.icon()).isEqualTo(expectedIcon);
+      assertThat(result.color()).isEqualTo(expectedColor);
+      assertThat(result.saturation()).isEqualTo(expectedSaturation);
+      assertThat(result.brightness()).isEqualTo(expectedBrightness);
+    }
+  }
+
+  @Nested
   class Equals {
     @Test
     void givenSameFieldsShouldBeEqual() {
