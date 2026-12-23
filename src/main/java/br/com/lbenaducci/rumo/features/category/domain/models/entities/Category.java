@@ -9,9 +9,9 @@ import org.jspecify.annotations.Nullable;
 
 public final class Category {
   private final CategoryId id;
-  private final CategoryName name;
-  @Nullable private final CategoryDescription description;
-  private final Appearance appearance;
+  private CategoryName name;
+  @Nullable private CategoryDescription description;
+  private Appearance appearance;
 
   private Category(
       final CategoryId id,
@@ -41,6 +41,20 @@ public final class Category {
 
   public static Category createDefault() {
     return new Category(CategoryId.DEFAULT, CategoryName.DEFAULT, null, Appearance.DEFAULT);
+  }
+
+  public void edit(
+      final CategoryName name,
+      @Nullable final CategoryDescription description,
+      final Appearance appearance) {
+    if (id.equals(CategoryId.DEFAULT)) {
+      throw new IllegalStateException("Default category cannot be edited");
+    }
+    Objects.requireNonNull(name, "Category name cannot be null");
+    Objects.requireNonNull(appearance, "Category appearance cannot be null");
+    this.name = name;
+    this.description = description;
+    this.appearance = appearance;
   }
 
   public CategoryId id() {

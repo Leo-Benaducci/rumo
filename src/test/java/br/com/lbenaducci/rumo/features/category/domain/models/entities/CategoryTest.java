@@ -1,6 +1,7 @@
 package br.com.lbenaducci.rumo.features.category.domain.models.entities;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import br.com.lbenaducci.rumo.features.category.domain.models.datatypes.Appearance;
@@ -112,6 +113,61 @@ class CategoryTest {
       final Category first = Category.create(NAME, DESCRIPTION, APPEARANCE);
       final Category second = Category.create(NAME, DESCRIPTION, APPEARANCE);
       assertThat(first.id()).isNotEqualTo(second.id());
+    }
+  }
+
+  @Nested
+  class Edit {
+    private static final CategoryName NEW_NAME = new CategoryName("Mercado");
+    private static final CategoryDescription NEW_DESCRIPTION =
+        new CategoryDescription("Compras do mercado");
+
+    @Test
+    void givenValidFieldsShouldChangeEverythingExceptId() {
+      final Category category = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      category.edit(NEW_NAME, NEW_DESCRIPTION, Appearance.DEFAULT);
+      assertThat(category.id()).isEqualTo(ID);
+      assertThat(category.name()).isEqualTo(NEW_NAME);
+      assertThat(category.description()).isEqualTo(NEW_DESCRIPTION);
+      assertThat(category.appearance()).isEqualTo(Appearance.DEFAULT);
+    }
+
+    @Test
+    void givenNullDescriptionShouldRemoveDescription() {
+      final Category category = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      category.edit(NAME, null, APPEARANCE);
+      assertThat(category.description()).isNull();
+    }
+
+    @Test
+    void givenNullNameShouldThrowExceptionAndKeepValues() {
+      final Category category = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      assertThatNullPointerException()
+          .isThrownBy(() -> category.edit(null, NEW_DESCRIPTION, Appearance.DEFAULT))
+          .withMessage("Category name cannot be null");
+      assertThat(category)
+          .usingRecursiveComparison()
+          .isEqualTo(Category.restore(ID, NAME, DESCRIPTION, APPEARANCE));
+    }
+
+    @Test
+    void givenNullAppearanceShouldThrowExceptionAndKeepValues() {
+      final Category category = Category.restore(ID, NAME, DESCRIPTION, APPEARANCE);
+      assertThatNullPointerException()
+          .isThrownBy(() -> category.edit(NEW_NAME, NEW_DESCRIPTION, null))
+          .withMessage("Category appearance cannot be null");
+      assertThat(category)
+          .usingRecursiveComparison()
+          .isEqualTo(Category.restore(ID, NAME, DESCRIPTION, APPEARANCE));
+    }
+
+    @Test
+    void givenDefaultCategoryShouldThrowExceptionAndKeepValues() {
+      final Category category = Category.createDefault();
+      assertThatIllegalStateException()
+          .isThrownBy(() -> category.edit(NEW_NAME, NEW_DESCRIPTION, APPEARANCE))
+          .withMessage("Default category cannot be edited");
+      assertThat(category).usingRecursiveComparison().isEqualTo(Category.createDefault());
     }
   }
 
