@@ -47,7 +47,7 @@ public final class Category {
       final CategoryName name,
       @Nullable final CategoryDescription description,
       final Appearance appearance) {
-    if (id.equals(CategoryId.DEFAULT)) {
+    if (isDefault()) {
       throw new IllegalStateException("Default category cannot be edited");
     }
     Objects.requireNonNull(name, "Category name cannot be null");
@@ -55,6 +55,10 @@ public final class Category {
     this.name = name;
     this.description = description;
     this.appearance = appearance;
+  }
+
+  public boolean isDefault() {
+    return id.equals(CategoryId.DEFAULT);
   }
 
   public CategoryId id() {

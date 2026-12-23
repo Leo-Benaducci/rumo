@@ -37,6 +37,11 @@ public final class InMemoryCategoryRepository implements CategoryRepository {
     categories.put(category.id(), copy(category));
   }
 
+  @Override
+  public void deleteById(CategoryId id) {
+    categories.remove(id);
+  }
+
   private static Category copy(Category category) {
     return Category.restore(
         category.id(), category.name(), category.description(), category.appearance());

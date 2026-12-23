@@ -172,6 +172,27 @@ class CategoryTest {
   }
 
   @Nested
+  class IsDefault {
+    @Test
+    void givenDefaultCategoryShouldReturnTrue() {
+      assertThat(Category.createDefault().isDefault()).isTrue();
+    }
+
+    @Test
+    void givenDefaultIdWithDifferentDataShouldReturnTrue() {
+      final Category category = Category.restore(CategoryId.DEFAULT, NAME, DESCRIPTION, APPEARANCE);
+      assertThat(category.isDefault()).isTrue();
+    }
+
+    @Test
+    void givenDifferentIdWithDefaultDataShouldReturnFalse() {
+      final Category category =
+          Category.restore(ID, CategoryName.DEFAULT, null, Appearance.DEFAULT);
+      assertThat(category.isDefault()).isFalse();
+    }
+  }
+
+  @Nested
   class Equals {
     @Test
     void givenSameIdWithDifferentDataShouldBeEqual() {

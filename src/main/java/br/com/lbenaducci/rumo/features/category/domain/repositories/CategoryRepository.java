@@ -13,4 +13,6 @@ public interface CategoryRepository {
   boolean existsById(CategoryId id);
 
   void save(Category category);
+
+  void deleteById(CategoryId id);
 }
