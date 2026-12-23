@@ -2,6 +2,7 @@ package br.com.lbenaducci.rumo.architecture.domain;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
+import br.com.lbenaducci.rumo.architecture.ArchitecturePackages;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -12,14 +13,14 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 @AnalyzeClasses(
-    packages = "br.com.lbenaducci.rumo",
+    packages = ArchitecturePackages.ROOT,
     importOptions = ImportOption.DoNotIncludeTests.class)
 class DataTypeArchitectureTest {
   @ArchTest
   static final ArchRule DATA_TYPE_RULE =
       classes()
           .that()
-          .resideInAPackage("..features.*.domain.models.datatypes..")
+          .resideInAPackage(ArchitecturePackages.DATATYPES)
           .should(isEnumOrRecordOrSealedInterface());
 
   private static ArchCondition<JavaClass> isEnumOrRecordOrSealedInterface() {

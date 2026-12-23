@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 
+import br.com.lbenaducci.rumo.architecture.ArchitecturePackages;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaFieldAccess;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -18,16 +19,14 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.Set;
 
 @AnalyzeClasses(
-    packages = "br.com.lbenaducci.rumo",
+    packages = ArchitecturePackages.ROOT,
     importOptions = ImportOption.DoNotIncludeTests.class)
 class EntityArchitectureTest {
-  private static final String ENTITY_PACKAGE = "..features.*.domain.models.entities..";
-
   @ArchTest
   static final ArchRule ENTITY_RULE =
       classes()
           .that()
-          .resideInAPackage(ENTITY_PACKAGE)
+          .resideInAPackage(ArchitecturePackages.ENTITIES)
           .should()
           .notBeRecords()
           .andShould(hasIdField())
@@ -38,7 +37,7 @@ class EntityArchitectureTest {
       methods()
           .that()
           .areDeclaredInClassesThat()
-          .resideInAPackage(ENTITY_PACKAGE)
+          .resideInAPackage(ArchitecturePackages.ENTITIES)
           .and()
           .arePublic()
           .should()
@@ -49,7 +48,7 @@ class EntityArchitectureTest {
       constructors()
           .that()
           .areDeclaredInClassesThat()
-          .resideInAPackage(ENTITY_PACKAGE)
+          .resideInAPackage(ArchitecturePackages.ENTITIES)
           .should()
           .bePrivate();
 

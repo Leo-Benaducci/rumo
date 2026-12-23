@@ -8,14 +8,12 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 @AnalyzeClasses(
-    packages = "br.com.lbenaducci.rumo",
+    packages = ArchitecturePackages.ROOT,
     importOptions = ImportOption.DoNotIncludeTests.class)
 class ProjectArchitectureTest {
   @ArchTest
   static final ArchRule PACKAGES_ALLOWLIST =
       classes()
           .should()
-          .resideInAnyPackage(
-              "br.com.lbenaducci.rumo.features.*.domain..",
-              "br.com.lbenaducci.rumo.features.*.application..");
+          .resideInAnyPackage(ArchitecturePackages.DOMAIN, ArchitecturePackages.APPLICATION);
 }

@@ -5,43 +5,44 @@ import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nam
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import br.com.lbenaducci.rumo.architecture.ArchitecturePackages;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 @AnalyzeClasses(
-    packages = "br.com.lbenaducci.rumo",
+    packages = ArchitecturePackages.ROOT,
     importOptions = ImportOption.DoNotIncludeTests.class)
 class DomainArchitectureTest {
   @ArchTest
   static final ArchRule DOMAIN_PACKAGES_ALLOWLIST =
       classes()
           .that()
-          .resideInAPackage("br.com.lbenaducci.rumo.features.*.domain..")
+          .resideInAPackage(ArchitecturePackages.DOMAIN)
           .should()
           .resideInAnyPackage(
-              "br.com.lbenaducci.rumo.features.*.domain.models.datatypes..",
-              "br.com.lbenaducci.rumo.features.*.domain.models.entities..",
-              "br.com.lbenaducci.rumo.features.*.domain.models.valueobjects..",
-              "br.com.lbenaducci.rumo.features.*.domain.repositories..");
+              ArchitecturePackages.DATATYPES,
+              ArchitecturePackages.ENTITIES,
+              ArchitecturePackages.VALUE_OBJECTS,
+              ArchitecturePackages.REPOSITORIES);
 
   @ArchTest
   static final ArchRule DOMAIN_IMPORTS_DENYLIST =
       noClasses()
           .that()
-          .resideInAPackage("..features..domain..")
+          .resideInAPackage(ArchitecturePackages.DOMAIN)
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage("..features..application..");
+          .resideInAnyPackage(ArchitecturePackages.APPLICATION);
 
   @ArchTest
   static final ArchRule DOMAIN_IMPORTS_ALLOWLIST =
       classes()
           .that()
-          .resideInAPackage("..features..domain..")
+          .resideInAPackage(ArchitecturePackages.DOMAIN)
           .should()
           .onlyDependOnClassesThat(
-              resideInAnyPackage("java..", "br.com.lbenaducci.rumo..")
+              resideInAnyPackage("java..", ArchitecturePackages.PROJECT)
                   .or(name("com.github.f4b6a3.uuid.UuidCreator")));
 }

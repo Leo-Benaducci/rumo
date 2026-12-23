@@ -2,6 +2,7 @@ package br.com.lbenaducci.rumo.architecture.domain;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
+import br.com.lbenaducci.rumo.architecture.ArchitecturePackages;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -15,7 +16,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.List;
 
 @AnalyzeClasses(
-    packages = "br.com.lbenaducci.rumo",
+    packages = ArchitecturePackages.ROOT,
     importOptions = ImportOption.DoNotIncludeTests.class)
 class ValueObjectArchitectureTest {
   private static final String VALUE_FIELD_NAME = "value";
@@ -24,7 +25,7 @@ class ValueObjectArchitectureTest {
   static final ArchRule VALUE_OBJECT_MUST_BE_RECORD_WITH_SINGLE_VALUE =
       classes()
           .that()
-          .resideInAPackage("..features.*.domain.models.valueobjects..")
+          .resideInAPackage(ArchitecturePackages.VALUE_OBJECTS)
           .should(beARecord())
           .andShould(haveOnlyValueInstanceField());
 
