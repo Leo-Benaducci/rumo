@@ -44,6 +44,15 @@ class UseCaseArchitectureTest {
           .should(haveOnePublicMethod());
 
   @ArchTest
+  static final ArchRule COMMAND_AND_OUTCOME_FIELDS_MUST_BE_FINAL =
+      classes()
+          .that()
+          .resideInAPackage(USE_CASE_PACKAGE)
+          .and()
+          .haveNameMatching(".*(Command|Outcome)")
+          .should(haveFinalInstanceFields());
+
+  @ArchTest
   static final ArchRule USE_CASE_MUST_NOT_DEPEND_ON_QUERY_OR_USE_CASE =
       noClasses()
           .that()
@@ -87,6 +96,20 @@ class UseCaseArchitectureTest {
                 item,
                 staticMethods == 0,
                 item.getName() + " has " + staticMethods + " static methods"));
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> haveFinalInstanceFields() {
+    return new ArchCondition<>("have final instance fields") {
+      @Override
+      public void check(JavaClass item, ConditionEvents events) {
+        item.getFields().stream()
+            .filter(field -> !field.getModifiers().contains(JavaModifier.STATIC))
+            .filter(field -> !field.getModifiers().contains(JavaModifier.FINAL))
+            .forEach(field ->
+                events.add(
+                    SimpleConditionEvent.violated(field, field.getFullName() + " is not final")));
       }
     };
   }
