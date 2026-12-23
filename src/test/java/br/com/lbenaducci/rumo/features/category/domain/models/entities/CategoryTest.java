@@ -78,6 +78,44 @@ class CategoryTest {
   }
 
   @Nested
+  class Create {
+    @Test
+    void givenValidFieldsShouldKeepValues() {
+      final Category result = Category.create(NAME, DESCRIPTION, APPEARANCE);
+      assertThat(result.name()).isEqualTo(NAME);
+      assertThat(result.description()).isEqualTo(DESCRIPTION);
+      assertThat(result.appearance()).isEqualTo(APPEARANCE);
+    }
+
+    @Test
+    void givenNullDescriptionShouldCreateWithoutDescription() {
+      final Category result = Category.create(NAME, null, APPEARANCE);
+      assertThat(result.description()).isNull();
+    }
+
+    @Test
+    void givenNullNameShouldThrowException() {
+      assertThatNullPointerException()
+          .isThrownBy(() -> Category.create(null, DESCRIPTION, APPEARANCE))
+          .withMessage("Category name cannot be null");
+    }
+
+    @Test
+    void givenNullAppearanceShouldThrowException() {
+      assertThatNullPointerException()
+          .isThrownBy(() -> Category.create(NAME, DESCRIPTION, null))
+          .withMessage("Category appearance cannot be null");
+    }
+
+    @Test
+    void givenSameDataShouldGenerateDifferentIds() {
+      final Category first = Category.create(NAME, DESCRIPTION, APPEARANCE);
+      final Category second = Category.create(NAME, DESCRIPTION, APPEARANCE);
+      assertThat(first.id()).isNotEqualTo(second.id());
+    }
+  }
+
+  @Nested
   class Equals {
     @Test
     void givenSameIdWithDifferentDataShouldBeEqual() {

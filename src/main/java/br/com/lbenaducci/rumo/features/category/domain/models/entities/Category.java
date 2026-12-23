@@ -24,6 +24,13 @@ public final class Category {
     this.appearance = Objects.requireNonNull(appearance, "Category appearance cannot be null");
   }
 
+  public static Category create(
+      final CategoryName name,
+      @Nullable final CategoryDescription description,
+      final Appearance appearance) {
+    return new Category(CategoryId.generate(), name, description, appearance);
+  }
+
   public static Category restore(
       final CategoryId id,
       final CategoryName name,
